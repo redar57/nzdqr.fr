@@ -7,7 +7,21 @@ const citations = [
   ["Wir müssen wissen, wir werden wissen.", "D. Hilbert"],
   ["Dieu a créé les entiers, tout le reste est l'œuvre de l'homme.", "L. Kronecker"],
   ["Un mathématicien est une machine à transformer le café en théorèmes.", "A. Rényi"],
-  ["Il n'est pas certain que tout soit incertain.", "B. Pascal"]
+  ["Il n'est pas certain que tout soit incertain.", "B. Pascal"],
+  ["Je n'ai fait celle-ci plus longue que parce que je n'ai pas eu le loisir de la faire plus courte.", "B. Pascal"],
+  ["La mathématique est l'art de donner le même nom à des choses différentes.", "H. Poincaré"],
+  ["C'est par la logique qu'on démontre, c'est par l'intuition qu'on invente.", "H. Poincaré"],
+  ["L'essence des mathématiques réside dans leur liberté.", "G. Cantor"],
+  ["Je le vois, mais je ne le crois pas.", "G. Cantor"],
+  ["Les nombres sont de libres créations de l'esprit humain.", "R. Dedekind"],
+  ["Personne ne nous chassera du paradis que Cantor a créé pour nous.", "D. Hilbert"],
+  ["Il n'y a pas de place durable au monde pour des mathématiques laides.", "G. H. Hardy"],
+  ["En mathématiques, on ne comprend pas les choses, on s'y habitue.", "J. von Neumann"],
+  ["J'en ai trouvé une démonstration merveilleuse, que cette marge est trop étroite pour contenir.", "P. de Fermat"],
+  ["Je n'ai pas le temps.", "É. Galois"],
+  ["Il n'y a pas de voie royale vers la géométrie.", "Euclide"],
+  ["Pauca sed matura.", "C. F. Gauss"],
+  ["Méfiez-vous des bugs dans ce code : j'ai seulement prouvé qu'il était correct, je ne l'ai pas essayé.", "D. Knuth"]
 ];
 let derniere = -1;
 function nouvelleCitation() {
