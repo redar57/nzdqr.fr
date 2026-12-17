@@ -25,6 +25,10 @@ document.getElementById('qbtn').onclick = nouvelleCitation;
 // url: null = mot sans page (pour l'instant).
 // cadre: false pour les sites qui refusent d'être affichés dans une autre page.
 const marque = {
+  'sakura': { url: 'web/sakura/index.html', titre: 'Code Sakura' },
+  'garden': { url: 'web/garden/index.html', titre: 'Bloom Valley' },
+  'love':   { url: 'web/love/index.html',   titre: 'The language of love' },
+  'roses':  { url: 'web/roses/index.html',  titre: 'Rose bouquet' }
 };
 
 const sansAccent = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -43,6 +47,8 @@ const TAILLE = { w: 680, h: 520 };
 function ajuster(doc) {
   const el = doc.documentElement, b = doc.body;
   if (!b || doc.querySelector('frameset')) { taille(900, 640); return; }
+  // page plein écran (animation 3D, overflow caché) : la fenêtre prend toute la place
+  if (getComputedStyle(b).overflow === 'hidden') { taille(Infinity, Infinity); return; }
   const w = Math.max(el.scrollWidth, b.scrollWidth), h = Math.max(el.scrollHeight, b.scrollHeight);
   taille(w + 24, h + 90);
 }
