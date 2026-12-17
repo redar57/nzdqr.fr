@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=VT323&family=Pixelify+Sans:wght@400;600&family=Silkscreen&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Pixelify+Sans:wght@400;600&family=Silkscreen:wght@400;700&display=swap');
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
@@ -44,7 +44,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; }
 .win.off .bar { background: #777; }
 .x { cursor: pointer; background: #c0c0c0; color: #000; border: 2px outset #fff; padding: 0 5px; }
 .bd { padding: 8px 10px; }
-.big { font-family: 'Pixelify Sans', sans-serif; font-weight: 600; font-size: 32px; }
+.big { font-family: 'Silkscreen', monospace; font-weight: 700; font-size: 28px; }
 .bleu { color: #2b2bd6; }
 a { color: #2b2bd6; }
 
