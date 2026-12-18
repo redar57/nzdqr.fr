@@ -423,7 +423,7 @@ const cmds = {
   sudo: () => 'visiteur n\'est pas dans le fichier sudoers. Cet incident sera signalé à Gauss.',
   rm: a => a.join(' ').includes('-rf') ? 'rm : refusé. ℕ ne se laisse pas effacer.' : 'rm : non. Tout ce qui est ici reste ici.',
   xyzzy: () => 'Rien ne se passe.',
-  '42': () => 'C\'est la réponse. Mais quelle était la question ?',
+  '42': () => { new Audio('son/42.mp3').play().catch(() => {}); return 'C\'est la réponse. Mais quelle était la question ?'; },
   i: () => 'i² = −1',
   pi: () => '3,14159265358979323846264338327950288419716939937510…',
   e: () => '2,71828182845904523536028747135266249775724709369995…',
