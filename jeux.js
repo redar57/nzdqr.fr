@@ -1,4 +1,4 @@
-// nzdqr OS : les recoins de cmd.exe (secret, sl, matrix, ombres, écran bleu, code Konami, dedale.exe)
+// nzdqr OS : les recoins de cmd.exe (secret, sl, matrix, apple, écran bleu, code Konami, dedale.exe)
 // S'appuie sur script.js : cmds, fichiers, sortir, tsortie, term, danse, arreter, ouvrir, appliquerFond, fonds.
 
 // --- outils pour les animations du terminal ---
@@ -78,72 +78,41 @@ cmds.matrix = () => {
   return null;
 };
 
-// --- ombres.exe : ombres chinoises en ASCII, en noir et blanc ---
-// chaque scène est une fonction (x, y, t) → vrai si le point est dans l'ombre ; x, y ∈ [-1, 1]
-const scenes = [
-  // un point qui devient cercle
-  (x, y, t) => x * x + y * y < (t * 0.8) ** 2,
-  // le cercle se divise en deux
-  (x, y, t) => { const e = t * 0.55; return (x - e) ** 2 + y * y < 0.3 - t * 0.12 || (x + e) ** 2 + y * y < 0.3 - t * 0.12; },
-  // un cube qui tourne
-  (x, y, t) => {
-    const a = t * Math.PI * 1.2, b = t * Math.PI * 0.7, p = [];
-    for (const i of [-1, 1]) for (const j of [-1, 1]) for (const k of [-1, 1]) {
-      const x1 = i * Math.cos(a) - k * Math.sin(a), z1 = i * Math.sin(a) + k * Math.cos(a);
-      const y1 = j * Math.cos(b) - z1 * Math.sin(b);
-      p.push([x1 * 0.45, y1 * 0.45]);
-    }
-    return dansEnveloppe(p, x, y);
-  },
-  // le triangle de Sierpiński pousse
-  (x, y, t) => {
-    const u = (y + 1) / 2, v = (x + 1) / 2;
-    if (u < 0.08 || u > 0.95 || Math.abs(v - 0.5) > (u - 0.08) * 0.62) return false;
-    const n = 1 << Math.min(6, 1 + Math.floor(t * 6));
-    const r = Math.floor((u - 0.08) / 0.87 * n), c = Math.floor(((v - 0.5) / ((u - 0.08) * 0.62 + 1e-9) + 1) / 2 * (r + 1));
-    return (r & c) === c;
-  },
-  // une spirale qui s'enroule
-  (x, y, t) => { const r = Math.hypot(x, y), a = Math.atan2(y, x); return r < 0.95 && Math.sin(a * 2 + r * 12 - t * 10) > 0.2; },
-  // ∎ : le carré de fin rétrécit
-  (x, y, t) => Math.abs(x) < 0.5 * (1 - t) + 0.02 && Math.abs(y) < 0.5 * (1 - t) + 0.02
-];
-function dansEnveloppe(p, x, y) {
-  // enveloppe convexe (Andrew), puis test du point
-  p.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const c = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const h = [];
-  for (const s of [p, p.slice().reverse()]) {
-    const m = [];
-    for (const q of s) { while (m.length >= 2 && c(m[m.length - 2], m[m.length - 1], q) <= 0) m.pop(); m.push(q); }
-    m.pop(); h.push(...m);
+// --- apple : la vidéo fournie, convertie en ASCII (son/apple.txt), sans le son ---
+// apple.txt : « largeur hauteur ips », puis une image par ligne, en plages de 2 caractères base 64
+// (2 bits de niveau de gris, 10 bits de longueur)
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const NIVEAUX = [' ', ':', '@'];
+let film = null;
+function decoder(ligne, W) {
+  let s = '', col = 0;
+  for (let i = 0; i < ligne.length; i += 2) {
+    const c = B64.indexOf(ligne[i]) << 6 | B64.indexOf(ligne[i + 1]);
+    const ch = NIVEAUX[c >> 10];
+    for (let n = c & 1023; n > 0; n--) { s += ch; if (++col === W) { s += '\n'; col = 0; } }
   }
-  for (let i = 0; i < h.length; i++) if (c(h[i], h[(i + 1) % h.length], [x, y]) < 0) return false;
-  return true;
+  return s;
 }
-function ombres() {
-  const W = Math.min(colonnes(), 72), H = 18, IMAGES = 50;
-  animer((d, n) => {
-    const s = Math.floor(n / IMAGES);
-    if (s >= scenes.length) return false;
-    const t = (n % IMAGES) / IMAGES, inverse = s % 2 === 1;
-    let txt = '';
-    for (let j = 0; j < H; j++) {
-      for (let i = 0; i < W; i++) {
-        const x = (i / (W - 1) * 2 - 1) * (W / H) * 0.5, y = j / (H - 1) * 2 - 1;
-        txt += scenes[s](x, y, t) !== inverse ? '@' : ' ';
-      }
-      txt += '\n';
-    }
-    d.textContent = txt;
-  }, 70, d => { d.style.background = ''; d.style.color = ''; });
+async function apple() {
+  arreter(true);
+  sortir('Chargement…');
+  if (!film) {
+    const t = await (await fetch('son/apple.txt')).text();
+    const [entete, ...images] = t.split('\n');
+    const [W, H, IPS] = entete.split(' ').map(Number);
+    film = { W, H, IPS, images };
+  }
+  const debut = performance.now();
+  animer(d => {
+    const i = Math.floor((performance.now() - debut) / 1000 * film.IPS);
+    if (i >= film.images.length) return false;
+    d.textContent = decoder(film.images[i], film.W);
+  }, 1000 / 30, d => { d.remove(); term.style.height = ''; term.scrollTop = term.scrollHeight; });
   const d = tsortie.lastChild;
-  d.style.background = '#e8e4d8';
-  d.style.color = '#111';
-  return null;
+  Object.assign(d.style, { background: '#e8e4d8', color: '#111', fontSize: '14px', lineHeight: '14px' });
+  term.style.height = (film.H * 14 + 40) + 'px';   // le terminal s'agrandit le temps du film
 }
-cmds.ombres = ombres;
-fichiers['ombres.exe'] = null;
+cmds.apple = () => { apple(); return null; };
 
 // --- dedale.exe et le faux doom ---
 cmds.doom = () => 'doom : fichier introuvable. Essaie dedale.';
@@ -151,7 +120,6 @@ cmds.dedale = () => { ouvrir('dedale'); return ''; };
 const startAvant = cmds.start;
 cmds.start = (a, brut) => {
   const n = (a[0] || '').replace(/\.exe$/, '');
-  if (n === 'ombres') return ombres();
   if (n === 'dedale') return cmds.dedale();
   return startAvant(a, brut);
 };
