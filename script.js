@@ -387,7 +387,7 @@ const cmds = {
   clear: () => cmds.cls(),
   echo: (a, brut) => brut.replace(/^\S+\s?/, ''),
   date: () => new Date().toLocaleString('fr-FR'),
-  ver: () => 'nzdqr OS [version ℕ.ℤ.𝔻]',
+  ver: () => 'nzdqr OS [version 1843]',
   whoami: () => 'un visiteur curieux',
   factor: a => {
     const n = entier(a[0]);
@@ -496,7 +496,7 @@ tentree.addEventListener('keydown', e => {
 });
 term.addEventListener('mouseup', () => { if (!getSelection().toString()) tentree.focus(); });
 document.getElementById('w-cmd').addEventListener('ouverte', () => setTimeout(() => tentree.focus(), 0));
-sortir('nzdqr OS [version ℕ.ℤ.𝔻]\nTape help.\n');
+sortir('nzdqr OS [version 1843]\nTape help.\n');
 
 // --- vie.exe : le jeu de la vie de Conway ---
 const vc = document.getElementById('vcanvas'), vx = vc.getContext('2d');
