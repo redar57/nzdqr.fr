@@ -417,7 +417,7 @@ const cmds = {
     ouvrir(id); return '';
   },
   open: a => cmds.start(a),
-  exit: () => { document.getElementById('w-cmd').classList.remove('open'); majTaches(); return null; },
+  exit: () => { arreter(); document.getElementById('w-cmd').classList.remove('open'); majTaches(); return null; },
   history: () => thist.map((c, i) => (i + 1) + '  ' + c).join('\n'),
   // non documentées
   sudo: () => 'visiteur n\'est pas dans le fichier sudoers. Cet incident sera signalé à Gauss.',
@@ -432,8 +432,51 @@ const cmds = {
   gauss: () => '1 + 2 + … + 100 = 5050.',
   hamilton: () => 'i² = j² = k² = ijk = −1. Le pont de Brougham s\'en souvient.',
   bonjour: () => 'Bonjour.',
-  hello: () => 'Bonjour.'
+  hello: () => 'Bonjour.',
+  curl: a => {
+    const url = (a.find(x => !x.startsWith('-')) || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '').toLowerCase();
+    if (!url) return 'curl : il faut une adresse';
+    if (url === 'parrot.live') { danser(); return null; }
+    if (url === 'nzdqr.fr' || url === 'www.nzdqr.fr') return 'NZDQR\n\nN ⊂ Z ⊂ D ⊂ Q ⊂ R, et la suite est cachée.';
+    return 'curl : (6) impossible de joindre ' + url + ' depuis ℝ';
+  }
 };
+
+// curl parrot.live : un oiseau maison danse jusqu'à Ctrl+C (ou Échap, ou une touche)
+const OISEAU = [
+  '     .--.     ',
+  '    / o  \\__  ',
+  '   |      __> ',
+  '    \\    /    ',
+  '    /    \\    ',
+  '   /_/  \\_\\   '
+];
+const PAS_DANSE = [[0, 0], [1, 0], [2, 1], [3, 1], [2, 1], [1, 0]];   // décalage de la tête, du corps
+const COULEURS = ['#ff4d6d', '#ffd84a', '#4dff88', '#4dc3ff', '#2b2bd6', '#b44dff'];
+let danse = null;
+function danser() {
+  arreter();
+  const d = document.createElement('div');
+  d.className = 'l';
+  tsortie.appendChild(d);
+  let n = 0;
+  const image = () => {
+    const [t, c] = PAS_DANSE[n % PAS_DANSE.length];
+    d.textContent = OISEAU.map((l, i) => ' '.repeat(i < 3 ? t : c) + l).join('\n');
+    d.style.color = COULEURS[n % COULEURS.length];
+    term.scrollTop = term.scrollHeight;
+    n++;
+  };
+  image();
+  danse = { d, id: setInterval(image, 90) };
+}
+function arreter() {
+  if (!danse) return false;
+  clearInterval(danse.id);
+  danse = null;
+  sortir('^C');
+  return true;
+}
 
 function executer(ligne) {
   sortir(INVITE + ligne);
@@ -446,6 +489,7 @@ function executer(ligne) {
   if (r) sortir(r);
 }
 tentree.addEventListener('keydown', e => {
+  if (danse && (e.key === 'Escape' || (e.ctrlKey && e.key === 'c') || e.key === 'Enter')) { arreter(); tentree.value = ''; e.preventDefault(); return; }
   if (e.key === 'Enter') { executer(tentree.value); tentree.value = ''; term.scrollTop = term.scrollHeight; }
   else if (e.key === 'ArrowUp' && tpos > 0) { tentree.value = thist[--tpos]; e.preventDefault(); }
   else if (e.key === 'ArrowDown') { tpos = Math.min(thist.length, tpos + 1); tentree.value = thist[tpos] || ''; e.preventDefault(); }
