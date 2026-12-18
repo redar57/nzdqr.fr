@@ -297,3 +297,48 @@ document.addEventListener('keydown', e => {
   if (e.key.startsWith('Arrow')) e.preventDefault();
 });
 document.addEventListener('keyup', e => { touches[e.key.length === 1 ? e.key.toLowerCase() : e.key] = false; });
+
+// --- étincelles derrière la souris (réglable dans fond d'écran, gardé dans ce navigateur) ---
+const ETINC = ['#ffd84a', '#ff4d6d', '#4dc3ff', '#4dff88', '#b44dff', '#fff'];
+const caseEtinc = document.getElementById('etinc');
+caseEtinc.checked = localStorage.getItem('nzdqr-etincelles') !== 'non';
+caseEtinc.onchange = () => localStorage.setItem('nzdqr-etincelles', caseEtinc.checked ? 'oui' : 'non');
+let derniereEtinc = 0;
+document.addEventListener('mousemove', e => {
+  if (!caseEtinc.checked || e.timeStamp - derniereEtinc < 40) return;
+  derniereEtinc = e.timeStamp;
+  const s = document.createElement('div');
+  s.className = 'etincelle';
+  s.style.left = (e.clientX + Math.random() * 10 - 5) + 'px';
+  s.style.top = (e.clientY + Math.random() * 10 - 5) + 'px';
+  s.style.background = ETINC[Math.floor(Math.random() * ETINC.length)];
+  s.style.setProperty('--dx', (Math.random() * 30 - 15) + 'px');
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 800);
+});
+
+// --- ping : nzdqr.fr répond depuis ℂ, en temps imaginaires ---
+cmds.ping = a => {
+  const hote = (a.find(x => !x.startsWith('-')) || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '').toLowerCase();
+  if (!hote) return 'ping : il faut une adresse';
+  const ici = ['localhost', '127.0.0.1', '::1'].includes(hote);
+  if (!ici && !['nzdqr.fr', 'www.nzdqr.fr'].includes(hote)) return 'ping : impossible de joindre ' + hote + ' depuis ℝ';
+  const temps = [];
+  sortir('Envoi d\'une requête ping sur ' + hote + (ici ? ' [ℝ]' : ' [ℂ]') + ' avec 32 octets de données :');
+  animer((d, n) => {
+    if (n < 4) {
+      const t = ici ? 0 : Math.floor(Math.random() * 9) + 1;
+      temps.push(t);
+      d.textContent += (n ? '\n' : '') + (ici ? 'Réponse de ℝ : octets=32 temps=0 ms TTL=∞' : 'Réponse de ℂ : octets=32 temps=' + t + 'i ms TTL=∞');
+      return;
+    }
+    const moy = temps.reduce((x, y) => x + y, 0) / 4, u = ici ? ' ms' : 'i ms';
+    d.textContent += '\n\nStatistiques Ping pour ' + hote + ' :\n' +
+      '    Paquets : envoyés = 4, reçus = 4, perdus = 0 (0 % de perte)\n' +
+      'Durée approximative des boucles en millisecondes :\n' +
+      '    Minimum = ' + Math.min(...temps) + u + ', Maximum = ' + Math.max(...temps) + u + ', Moyenne = ' + String(moy).replace('.', ',') + u +
+      (ici ? '' : '\n    (|temps| réel : 0 ms. La réponse est arrivée perpendiculairement.)');
+    return false;
+  }, 1000);
+  return null;
+};
