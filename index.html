@@ -21,7 +21,7 @@
     <title>nzdqr OS</title>
     <meta name="description" content="nzdqr.fr — mon coin d'internet.">
     <link rel="icon" type="image/png" href="sigma.png?v=100">
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="desk" class="wp-points">
@@ -64,6 +64,14 @@
     <div class="ic" style="right:12px;top:166px;" data-open="pense">
         <svg width="30" height="30" viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="1" y="1" width="9" height="9" fill="#f3d36b"/><rect x="1" y="1" width="9" height="2" fill="#e0b93a"/><rect x="2" y="4" width="6" height="1" fill="#8a6d1a"/><rect x="2" y="6" width="5" height="1" fill="#8a6d1a"/><rect x="8" y="8" width="2" height="2" fill="#c99f2a"/></svg>
         <span>post-it</span>
+    </div>
+    <div class="ic" style="right:12px;top:238px;" data-open="cmd">
+        <svg width="30" height="30" viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="0" y="1" width="11" height="9" fill="#c0c0c0"/><rect x="0" y="1" width="11" height="2" fill="#2b2bd6"/><rect x="1" y="3" width="9" height="6" fill="#000"/><rect x="2" y="4" width="1" height="1" fill="#c0c0c0"/><rect x="3" y="5" width="1" height="1" fill="#c0c0c0"/><rect x="2" y="6" width="1" height="1" fill="#c0c0c0"/><rect x="5" y="7" width="3" height="1" fill="#c0c0c0"/></svg>
+        <span>cmd.exe</span>
+    </div>
+    <div class="ic" style="right:12px;top:314px;" data-open="vie">
+        <svg width="30" height="30" viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="0" y="0" width="11" height="11" fill="#fff"/><rect x="4" y="1" width="3" height="3" fill="#000"/><rect x="7" y="4" width="3" height="3" fill="#000"/><rect x="1" y="7" width="3" height="3" fill="#000"/><rect x="4" y="7" width="3" height="3" fill="#000"/><rect x="7" y="7" width="3" height="3" fill="#000"/></svg>
+        <span>vie.exe</span>
     </div>
     <div class="ic" style="right:12px;bottom:44px;" data-open="trash">
         <svg width="26" height="30" viewBox="0 0 9 11" shape-rendering="crispEdges"><rect x="1" y="2" width="7" height="1" fill="#ccc"/><rect x="3" y="1" width="3" height="1" fill="#ccc"/><rect x="2" y="3" width="5" height="7" fill="#aaa"/><rect x="3" y="4" width="1" height="5" fill="#777"/><rect x="5" y="4" width="1" height="5" fill="#777"/></svg>
@@ -116,12 +124,41 @@
         </div>
     </div>
 
-    <div class="win" id="w-trash" style="left:300px;top:180px;width:300px;">
+    <div class="win" id="w-trash" style="left:300px;top:120px;width:400px;">
         <div class="bar"><span>corbeille</span><span class="x">×</span></div>
         <div class="bd">
-            · ancien_site.html<br>
-            · style_trop_moderne.css<br>
-            · demo_fermat.txt <i>(la marge était trop petite)</i>
+            <div id="tliste"></div>
+            <div id="tvue"></div>
+        </div>
+    </div>
+
+    <div class="win" id="w-cmd" style="left:160px;top:70px;width:560px;">
+        <div class="bar"><span>cmd.exe</span><span class="x">×</span></div>
+        <div class="term" id="term"><div id="tsortie"></div><div class="ligne"><span id="tinvite"></span><input id="tentree" autocomplete="off" spellcheck="false"></div></div>
+    </div>
+
+    <div class="win" id="w-vie" style="left:220px;top:50px;width:508px;">
+        <div class="bar"><span>vie.exe</span><span class="x">×</span></div>
+        <div class="bd">
+            <canvas id="vcanvas" width="480" height="320"></canvas>
+            <div class="rangee">
+                <button class="btn98" id="vgo">▶ lancer</button>
+                <button class="btn98" id="vpas">pas</button>
+                <button class="btn98" id="vhasard">hasard</button>
+                <button class="btn98" id="vvide">vider</button>
+                <select id="vmotif" class="btn98">
+                    <option value="">motif…</option>
+                    <option value="planeur">planeur</option>
+                    <option value="canon">canon de Gosper</option>
+                    <option value="pulsar">pulsar</option>
+                    <option value="rpento">R-pentomino</option>
+                    <option value="lwss">vaisseau léger</option>
+                </select>
+            </div>
+            <div class="rangee" style="font-size:16px;">
+                <span id="vinfo">génération 0 · 0 cellules</span>
+                <label style="margin-left:auto;">vitesse <input type="range" id="vvit" min="1" max="30" value="10" style="vertical-align:middle;width:90px;"></label>
+            </div>
         </div>
     </div>
 
@@ -168,6 +205,8 @@
         <div class="it" data-open="nav">Web</div>
         <div class="it" data-open="pense">Post-it</div>
         <div class="it" data-open="guest">Livre d'or</div>
+        <div class="it" data-open="cmd">Invite de commandes</div>
+        <div class="it" data-open="vie">Jeu de la vie</div>
         <div class="it" data-open="fond">Fond d'écran…</div>
         <div class="it" id="shut" style="border-top:1px solid #808080;">Éteindre…</div>
     </div>
@@ -180,6 +219,6 @@
 
     <div id="off">Il est maintenant possible d'éteindre<br>votre ordinateur en toute sécurité.<br><span style="font-size:18px;color:#888;">(clique pour rallumer)</span></div>
 </div>
-<script src="script.js?v=8"></script>
+<script src="script.js?v=9"></script>
 </body>
 </html>

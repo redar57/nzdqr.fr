@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>𝕊 — nzdqr OS</title>
+    <link rel="icon" type="image/png" href="/sigma.png?v=100">
+    <link rel="stylesheet" href="/style.css?v=7">
+</head>
+<body>
+<div id="desk" class="wp-zero zero">
+
+    <div class="ic" style="left:12px;top:14px;" data-ab="a"><div class="lettre">a</div><span>a ≠ 0</span></div>
+    <div class="ic" style="left:12px;top:90px;" data-ab="b"><div class="lettre">b</div><span>b ≠ 0</span></div>
+    <div class="ic" style="left:12px;top:174px;" data-href="/𝕆/">
+        <svg width="32" height="28" viewBox="0 0 12 10" shape-rendering="crispEdges"><rect x="0" y="2" width="12" height="8" fill="#f5c542"/><rect x="0" y="1" width="5" height="2" fill="#e0a92a"/></svg>
+        <span>𝕆</span>
+    </div>
+
+    <div class="win open" id="w-s" data-centre style="width:420px;">
+        <div class="bar"><span>𝕊</span><a class="x" href="/" style="text-decoration:none;">×</a></div>
+        <div class="bd">
+            <div class="big">𝕊</div>
+            Les sédénions. Seize dimensions.<br><br>
+            Ici, on trouve a ≠ 0 et b ≠ 0 avec
+            <div style="text-align:center;font-size:24px;margin:8px 0;">a · b = 0</div>
+            Ce sont des diviseurs de zéro : on ne peut plus diviser.
+            La construction continue (32, 64, 128 dimensions…),
+            mais rien de ce qui suit ne tient debout.<br><br>
+            Tu es allé au bout. Le lemme tient.
+            <div style="text-align:right;margin-top:10px;"><a class="btn98" href="/" style="text-decoration:none;">Retour dans ℝ</a></div>
+        </div>
+    </div>
+
+    <div class="win open" id="w-x" style="right:60px;top:60px;width:220px;">
+        <div class="bar"><span>norme.exe</span><span class="x">×</span></div>
+        <div class="bd">|ab| ≠ |a|·|b|<br>La norme non plus ne se multiplie plus.</div>
+    </div>
+
+    <div id="task"><span class="btn98">▶ nzdqr</span><span style="margin-left:auto;border:2px inset #fff;padding:1px 8px;" id="sz">a·b = 0</span></div>
+</div>
+<script src="/mini.js?v=1"></script>
+<script>
+// le bureau se dérègle : des lettres tombent à zéro, les fenêtres tremblent
+const noeuds = [];
+document.querySelectorAll('.win .bd').forEach(b => {
+  const it = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+  while (it.nextNode()) if (it.currentNode.nodeValue.trim()) noeuds.push(it.currentNode);
+});
+const origine = noeuds.map(n => n.nodeValue);
+setInterval(() => {
+  const i = Math.floor(Math.random() * noeuds.length), t = noeuds[i].nodeValue;
+  const p = Math.floor(Math.random() * t.length);
+  if (/[^\s0]/.test(t[p])) noeuds[i].nodeValue = t.slice(0, p) + '0' + t.slice(p + 1);
+  const w = document.querySelectorAll('.win.open')[Math.floor(Math.random() * 2)];
+  if (w) { w.style.transform = `translate(${Math.random() * 6 - 3}px,${Math.random() * 6 - 3}px)`; setTimeout(() => w.style.transform = '', 150); }
+}, 1800);
+
+// a puis b : tout s'annule, puis revient
+let dernier = '';
+document.querySelectorAll('.ic[data-ab]').forEach(ic => ic.addEventListener('lance', () => {
+  const q = ic.dataset.ab;
+  if (dernier === 'a' && q === 'b') {
+    noeuds.forEach(n => n.nodeValue = n.nodeValue.replace(/[^\s]/g, '0'));
+    document.getElementById('sz').textContent = '0';
+    setTimeout(() => {
+      noeuds.forEach((n, i) => n.nodeValue = origine[i]);
+      document.getElementById('sz').textContent = 'a·b = 0';
+    }, 2500);
+    dernier = '';
+  } else dernier = q;
+}));
+</script>
+</body>
+</html>

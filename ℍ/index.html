@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ℍ — nzdqr OS</title>
+    <link rel="icon" type="image/png" href="/sigma.png?v=100">
+    <link rel="stylesheet" href="/style.css?v=7">
+</head>
+<body>
+<div id="desk" class="wp-carnet">
+
+    <div class="ic" style="left:12px;top:14px;" data-q="i"><div class="lettre">i</div></div>
+    <div class="ic" style="left:12px;top:90px;" data-q="j"><div class="lettre">j</div></div>
+    <div class="ic" style="left:12px;top:166px;" data-q="k"><div class="lettre">k</div></div>
+    <div class="ic" style="left:12px;top:250px;" data-href="/ℂ/">
+        <svg width="32" height="28" viewBox="0 0 12 10" shape-rendering="crispEdges"><rect x="0" y="2" width="12" height="8" fill="#f5c542"/><rect x="0" y="1" width="5" height="2" fill="#e0a92a"/></svg>
+        <span>ℂ</span>
+    </div>
+    <div class="ic" id="dossier-o" style="right:12px;top:14px;display:none;" data-href="/𝕆/">
+        <svg width="32" height="28" viewBox="0 0 12 10" shape-rendering="crispEdges"><rect x="0" y="2" width="12" height="8" fill="#f5c542"/><rect x="0" y="1" width="5" height="2" fill="#e0a92a"/></svg>
+        <span>𝕆</span>
+    </div>
+
+    <div class="win open" id="w-h" data-centre style="width:400px;">
+        <div class="bar"><span>ℍ</span><a class="x" href="/ℂ/" style="text-decoration:none;">×</a></div>
+        <div class="bd">
+            <div class="big">ℍ</div>
+            Dublin, 16 octobre 1843, pont de Brougham.
+            Hamilton grave dans la pierre :<br><br>
+            <div style="text-align:center;font-size:24px;">i² = j² = k² = ijk = −1</div><br>
+            Quatre dimensions, et un prix à payer :
+            ici, <b>ij = k</b> mais <b>ji = −k</b>. L'ordre compte.<br><br>
+            Multiplie : double-clique sur les icônes, dans l'ordre que tu veux.
+            <div class="produit" id="prod" style="margin-top:8px;">1</div>
+        </div>
+    </div>
+
+    <div id="task"><span class="btn98">▶ nzdqr</span><span style="margin-left:auto;border:2px inset #fff;padding:1px 8px;">ij ≠ ji</span></div>
+</div>
+<script src="/mini.js?v=1"></script>
+<script>
+// produit d'unités de quaternions : [signe, unité] avec unité ∈ {1, i, j, k}
+const TABLE = {
+  '11': [1, '1'], '1i': [1, 'i'], '1j': [1, 'j'], '1k': [1, 'k'],
+  'i1': [1, 'i'], 'ii': [-1, '1'], 'ij': [1, 'k'], 'ik': [-1, 'j'],
+  'j1': [1, 'j'], 'ji': [-1, 'k'], 'jj': [-1, '1'], 'jk': [1, 'i'],
+  'k1': [1, 'k'], 'ki': [1, 'j'], 'kj': [-1, 'i'], 'kk': [-1, '1']
+};
+let signe = 1, unite = '1', suite = '';
+const prod = document.getElementById('prod');
+const ecrire = q => (signe < 0 ? '−' : '') + q;
+
+document.querySelectorAll('.ic[data-q]').forEach(ic => ic.addEventListener('lance', () => {
+  const q = ic.dataset.q;
+  const [s, u] = TABLE[unite + q];
+  signe *= s; unite = u;
+  suite = (suite + q).slice(-12);
+  prod.textContent = suite + ' = ' + ecrire(unite);
+  if (suite.endsWith('ijk')) {
+    prod.textContent = 'ijk = −1. Hamilton avait raison.';
+    document.getElementById('dossier-o').style.display = 'flex';
+    signe = 1; unite = '1'; suite = '';
+  }
+}));
+</script>
+</body>
+</html>

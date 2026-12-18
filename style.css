@@ -106,3 +106,29 @@ a { color: #2b2bd6; }
 .err { font-size: 20px; }
 .err h1 { font-family: 'Pixelify Sans', sans-serif; font-size: 26px; margin: 0 0 10px; }
 .drag iframe { pointer-events: none; }
+
+/* pages hors de ℝ (ℂ, ℍ, 𝕆, 𝕊) */
+.lettre { font-family: 'Pixelify Sans', sans-serif; font-weight: 600; font-size: 30px; font-style: italic; color: #fff; text-shadow: 2px 2px 0 #000; line-height: 30px; }
+.produit { font-family: 'VT323', monospace; font-size: 22px; background: #000; color: #0f0; padding: 2px 8px; min-height: 28px; }
+.wp-octo { background: repeating-conic-gradient(from 22.5deg, #23234a 0 45deg, #2c2c5e 45deg 90deg) 50% 50% / 64px 64px; }
+.wp-zero { background: #111; }
+.zero .win { transition: transform .15s; }
+
+/* mandelbrot.exe */
+#mcanvas { display: block; width: 100%; image-rendering: pixelated; cursor: zoom-in; border: 2px inset #fff; background: #000; }
+
+/* cmd.exe */
+.term { background: #000; color: #c0c0c0; font-family: 'VT323', monospace; font-size: 18px; line-height: 1.1; height: 300px; overflow-y: auto; padding: 6px 8px; user-select: text; cursor: text; }
+.term .l { white-space: pre-wrap; word-break: break-word; }
+.term .ligne { display: flex; }
+.term input { flex: 1; background: transparent; border: 0; outline: 0; color: #c0c0c0; font: inherit; padding: 0; caret-color: #c0c0c0; }
+
+/* vie.exe */
+#vcanvas { display: block; border: 2px inset #fff; background: #fff; cursor: crosshair; image-rendering: pixelated; }
+.rangee { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+
+/* corbeille */
+.fichier { cursor: pointer; padding: 1px 3px; }
+.fichier:hover { background: #000080; color: #fff; }
+.preuve { background: #fff; border: 2px inset #fff; padding: 6px 8px; margin-top: 6px; user-select: text; }
+.erreur { color: #b00020; margin-top: 6px; }

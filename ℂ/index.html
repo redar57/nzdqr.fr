@@ -5,11 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ℂ — nzdqr OS</title>
     <link rel="icon" type="image/png" href="/sigma.png?v=100">
-    <link rel="stylesheet" href="/style.css?v=2">
+    <link rel="stylesheet" href="/style.css?v=7">
 </head>
 <body>
+<!-- Hamilton a cherché pendant des années comment multiplier des triplets.
+     La réponse demandait une quatrième dimension. Elle est juste derrière. -->
 <div id="desk" class="wp-complexe">
-    <div class="win open" style="left:50%;top:42%;transform:translate(-50%,-50%);width:380px;">
+
+    <div class="ic" style="left:12px;top:14px;" data-open="mandel">
+        <svg width="30" height="30" viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="0" y="0" width="11" height="11" fill="#000"/><rect x="5" y="3" width="3" height="5" fill="#2b2bd6"/><rect x="4" y="4" width="5" height="3" fill="#2b2bd6"/><rect x="3" y="5" width="1" height="1" fill="#2b2bd6"/><rect x="8" y="5" width="2" height="1" fill="#ffd84a"/><rect x="6" y="2" width="1" height="1" fill="#ff4d6d"/><rect x="6" y="8" width="1" height="1" fill="#ff4d6d"/></svg>
+        <span>mandelbrot.exe</span>
+    </div>
+    <div class="ic" style="left:12px;top:90px;" data-href="/">
+        <svg width="32" height="28" viewBox="0 0 12 10" shape-rendering="crispEdges"><rect x="0" y="2" width="12" height="8" fill="#f5c542"/><rect x="0" y="1" width="5" height="2" fill="#e0a92a"/></svg>
+        <span>ℝ</span>
+    </div>
+    <!-- caché sous la fenêtre « Bravo » -->
+    <div class="ic" style="left:calc(50% - 36px);top:calc(42% - 30px);" data-href="/ℍ/">
+        <svg width="32" height="28" viewBox="0 0 12 10" shape-rendering="crispEdges"><rect x="0" y="2" width="12" height="8" fill="#f5c542"/><rect x="0" y="1" width="5" height="2" fill="#e0a92a"/></svg>
+        <span>ℍ</span>
+    </div>
+
+    <div class="win open" id="w-bravo" data-centre style="width:380px;">
         <div class="bar"><span>ℂ</span><a class="x" href="/" style="text-decoration:none;">×</a></div>
         <div class="bd">
             <div class="big">Bravo.</div>
@@ -22,7 +39,89 @@
             <div style="text-align:right;"><a class="btn98" href="/" style="text-decoration:none;">Retour dans ℝ</a></div>
         </div>
     </div>
+
+    <div class="win" id="w-mandel" style="left:110px;top:30px;width:500px;">
+        <div class="bar"><span>mandelbrot.exe</span><span class="x">×</span></div>
+        <div class="bd">
+            <canvas id="mcanvas" width="480" height="320"></canvas>
+            <div class="rangee">
+                <button class="btn98" id="mmoins">− dézoomer</button>
+                <button class="btn98" id="mzero">⌂ départ</button>
+                <span id="minfo" style="margin-left:auto;font-size:16px;"></span>
+            </div>
+            <div style="font-size:16px;color:#555;margin-top:4px;">clic : zoom ×3 · clic droit : dézoom</div>
+        </div>
+    </div>
+
     <div id="task"><span class="btn98">▶ nzdqr</span><span style="margin-left:auto;border:2px inset #fff;padding:1px 8px;">|z| ≥ 0</span></div>
 </div>
+<script src="/mini.js?v=1"></script>
+<script>
+// --- mandelbrot.exe ---
+const cv = document.getElementById('mcanvas'), cx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const info = document.getElementById('minfo');
+let vue, tache = 0;
+const DEPART = { x: -0.6, y: 0, l: 3.4 };   // centre et largeur de la vue
+
+// palette : bleu nzdqr → or → rouge → violet
+const pal = [];
+for (let i = 0; i < 256; i++) {
+  const t = i / 256, c = [[43, 43, 214], [255, 216, 74], [255, 77, 109], [180, 77, 255], [43, 43, 214]];
+  const k = t * 4, a = Math.floor(k), f = k - a;
+  pal.push(c[a].map((v, j) => Math.round(v + (c[a + 1][j] - v) * f)));
+}
+
+function dessiner() {
+  const id = ++tache;
+  const pas = vue.l / W, x0 = vue.x - vue.l / 2, y0 = vue.y + pas * H / 2;
+  const max = Math.min(5000, Math.round(80 + 60 * Math.log2(DEPART.l / vue.l + 1)));
+  const img = cx.createImageData(W, 1);
+  const zoom = DEPART.l / vue.l;
+  info.textContent = 'zoom ×' + (zoom < 1e6 ? Math.round(zoom) : zoom.toExponential(1)) + ' · ' + max + ' it.';
+  let ligne = 0;
+  (function bloc() {
+    if (id !== tache) return;
+    const fin = Math.min(H, ligne + 16);
+    for (; ligne < fin; ligne++) {
+      const ci = y0 - ligne * pas;
+      for (let px = 0; px < W; px++) {
+        const cr = x0 + px * pas;
+        let zr = 0, zi = 0, n = 0, r2 = 0;
+        while (n < max && (r2 = zr * zr + zi * zi) <= 256) {   // z ← z² + c
+          const t = zr * zr - zi * zi + cr;
+          zi = 2 * zr * zi + ci; zr = t; n++;
+        }
+        const o = px * 4;
+        if (n >= max) { img.data[o] = img.data[o + 1] = img.data[o + 2] = 0; }
+        else {
+          const lisse = n + 1 - Math.log2(Math.log2(r2) / 2);
+          const p = pal[Math.floor(lisse * 6) & 255];
+          img.data[o] = p[0]; img.data[o + 1] = p[1]; img.data[o + 2] = p[2];
+        }
+        img.data[o + 3] = 255;
+      }
+      cx.putImageData(img, 0, ligne);
+    }
+    if (ligne < H) requestAnimationFrame(bloc);
+  })();
+  if (pas < 4e-16 * Math.max(1, Math.abs(vue.x))) {
+    info.textContent = 'ici les flottants s\'arrêtent. ℂ, non.';
+  }
+}
+
+function zoomer(e, f) {
+  const r = cv.getBoundingClientRect();
+  const px = (e.clientX - r.left) * W / r.width, py = (e.clientY - r.top) * H / r.height;
+  const pas = vue.l / W;
+  vue = { x: vue.x + (px - W / 2) * pas, y: vue.y - (py - H / 2) * pas, l: Math.min(DEPART.l * 2, vue.l * f) };
+  dessiner();
+}
+cv.onclick = e => zoomer(e, 1 / 3);
+cv.oncontextmenu = e => { e.preventDefault(); zoomer(e, 3); };
+document.getElementById('mmoins').onclick = () => { vue.l = Math.min(DEPART.l * 2, vue.l * 3); dessiner(); };
+document.getElementById('mzero').onclick = () => { vue = { ...DEPART }; dessiner(); };
+document.getElementById('w-mandel').addEventListener('ouverte', () => { if (!vue) { vue = { ...DEPART }; dessiner(); } });
+</script>
 </body>
 </html>

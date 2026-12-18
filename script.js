@@ -152,6 +152,7 @@ function ouvrir(id) {
   if (!w) return;
   w.classList.add('open');
   devant(w);
+  w.dispatchEvent(new Event('ouverte'));
 }
 function majTaches() {
   const t = document.getElementById('tasks');
@@ -282,3 +283,250 @@ document.getElementById('fperso').onchange = e => {
 
 appliquerFond(localStorage.getItem('nzdqr-fond') || 'points');
 majTaches();
+
+// --- corbeille : de fausses démonstrations, à toi de trouver l'erreur ---
+const preuves = {
+  'un_egale_deux.txt': {
+    texte: 'Soit a = b.<br>Alors a² = ab, donc a² − b² = ab − b²,<br>soit (a + b)(a − b) = b(a − b).<br>On simplifie par (a − b) : a + b = b,<br>donc 2b = b, et 2 = 1.',
+    erreur: 'On a divisé par a − b, qui vaut 0.'
+  },
+  'moins_un.txt': {
+    texte: '−1 = i · i = √−1 · √−1 = √((−1)(−1)) = √1 = 1.',
+    erreur: 'La règle √a · √b = √(ab) n\'est vraie que pour a, b ≥ 0.'
+  },
+  'grandi.txt': {
+    texte: 'S = 1 − 1 + 1 − 1 + …<br>= (1 − 1) + (1 − 1) + … = 0<br>= 1 + (−1 + 1) + (−1 + 1) + … = 1.<br>Donc 0 = 1.',
+    erreur: 'La série diverge : S n\'existe pas, et regrouper les termes d\'une série divergente ne veut rien dire.'
+  },
+  'chevaux.txt': {
+    texte: 'Tous les chevaux ont la même couleur. Récurrence sur n :<br>un cheval seul a sa couleur. Pour n + 1 chevaux, les n premiers ont la même couleur, les n derniers aussi ; les deux groupes se chevauchent, donc tous ont la même.',
+    erreur: 'Pour passer de 1 à 2 chevaux, les deux groupes d\'un cheval ne se chevauchent pas.'
+  },
+  'derivee.txt': {
+    texte: 'x² = x + x + … + x (x fois).<br>On dérive : 2x = 1 + 1 + … + 1 (x fois) = x.<br>Donc 2 = 1.',
+    erreur: 'Le nombre de termes dépend de x : on ne peut pas dériver terme à terme (et l\'écriture n\'a de sens que pour x entier).'
+  },
+  'demo_fermat.txt': { texte: '<i>(fichier vide : la marge était trop petite)</i>', erreur: null }
+};
+const tliste = document.getElementById('tliste'), tvue = document.getElementById('tvue');
+function corbeille() {
+  tvue.innerHTML = '';
+  tliste.innerHTML = Object.keys(preuves).map(f => '<div class="fichier">· ' + f + '</div>').join('') +
+    '<div style="font-size:16px;color:#555;margin-top:6px;">Toutes fausses. Où est l\'erreur ?</div>';
+  tliste.querySelectorAll('.fichier').forEach((el, i) => el.onclick = () => montrer(Object.keys(preuves)[i]));
+}
+function montrer(nom) {
+  const p = preuves[nom];
+  tvue.innerHTML = '<div class="preuve"><b>' + nom + '</b><br><br>' + p.texte + '</div>' +
+    (p.erreur ? '<div class="rangee"><button class="btn98" id="terr">voir l\'erreur</button></div><div class="erreur" id="tmsg"></div>' : '');
+  if (p.erreur) document.getElementById('terr').onclick = () => { document.getElementById('tmsg').textContent = p.erreur; };
+}
+corbeille();
+
+// --- cmd.exe ---
+const tsortie = document.getElementById('tsortie'), tentree = document.getElementById('tentree');
+const term = document.getElementById('term');
+const INVITE = 'C:\\NZDQR> ';
+document.getElementById('tinvite').textContent = INVITE;
+const fichiers = {
+  'about.txt': () => 'Lemme. Tout ce qui est caché ici finit par être trouvé.\nRemarque. La réciproque est fausse.',
+  'post-it.txt': () => Object.keys(marque).join('\n'),
+  'citation.exe': null, 'vie.exe': null, 'web.exe': null,
+  'corbeille': 'dossier',
+  '.indice': () => 'ℂ n\'est pas la fin.\nDans ℂ, une fenêtre cache quelque chose. Déplace-la.'
+};
+const apps = { 'citation.exe': 'quote', 'vie.exe': 'vie', 'web.exe': 'nav', 'about.txt': 'about' };
+let thist = [], tpos = 0;
+
+function sortir(t) {
+  const d = document.createElement('div');
+  d.className = 'l';
+  d.textContent = t;
+  tsortie.appendChild(d);
+}
+function premier(n) {
+  if (n < 2) return false;
+  for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
+  return true;
+}
+function entier(a) {
+  const n = Number(a);
+  if (!Number.isSafeInteger(n) || n < 1) return null;
+  return n;
+}
+const LIMITE = 1e14;
+
+const cmds = {
+  help: () => 'Commandes : help, ls, cat, cd, cls, echo, date, ver, factor, isprime, collatz, start, exit.\nIl y en a d\'autres.',
+  ls: a => Object.keys(fichiers).filter(f => a[0] === '-a' || !f.startsWith('.')).map(f => fichiers[f] === 'dossier' ? f + '/' : f).join('   '),
+  dir: a => cmds.ls(a),
+  cat: a => {
+    if (!a[0]) return 'cat : quel fichier ?';
+    if (a[0].startsWith('corbeille/')) {
+      const p = preuves[a[0].slice(10)];
+      return p ? p.texte.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') : 'cat : ' + a[0] + ' : introuvable';
+    }
+    const f = fichiers[a[0]];
+    if (f === undefined) return 'cat : ' + a[0] + ' : introuvable';
+    if (f === 'dossier') return 'cat : ' + a[0] + ' est un dossier';
+    if (f === null) return 'cat : fichier binaire. Essaie « start ' + a[0] + ' ».';
+    return f();
+  },
+  type: a => cmds.cat(a),
+  cd: a => {
+    const d = (a[0] || '').replace(/^\/|\/$/g, '');
+    if (!d || d === '~') return '';
+    if (d === 'ℂ' || d === 'C') { setTimeout(() => location.href = '/ℂ/', 400); return 'Sortie de ℝ…'; }
+    if (d === 'ℍ' || d === 'H' || d === '𝕆' || d === 'O' || d === '𝕊' || d === 'S') return 'cd : ' + d + ' : inaccessible depuis ℝ. Passe par ℂ.';
+    if (d === '..') return 'Tu es déjà à la racine de ℝ.';
+    if (d === 'corbeille') return Object.keys(preuves).join('   ') + '\n(on ne s\'installe pas dans une corbeille : cat corbeille/<fichier>)';
+    return 'cd : ' + d + ' : aucun dossier de ce nom';
+  },
+  pwd: () => '/ℝ/nzdqr',
+  cls: () => { tsortie.innerHTML = ''; return null; },
+  clear: () => cmds.cls(),
+  echo: (a, brut) => brut.replace(/^\S+\s?/, ''),
+  date: () => new Date().toLocaleString('fr-FR'),
+  ver: () => 'nzdqr OS [version ℕ.ℤ.𝔻]',
+  whoami: () => 'un visiteur curieux',
+  factor: a => {
+    const n = entier(a[0]);
+    if (n === null) return 'factor : il faut un entier positif';
+    if (n > LIMITE) return 'factor : trop grand pour moi (max 10¹⁴)';
+    const f = []; let m = n;
+    for (let d = 2; d * d <= m; d++) while (m % d === 0) { f.push(d); m /= d; }
+    if (m > 1) f.push(m);
+    return n + ' = ' + (f.length ? f.join(' × ') : '1');
+  },
+  isprime: a => {
+    const n = entier(a[0]);
+    if (n === null) return 'isprime : il faut un entier positif';
+    if (n > LIMITE) return 'isprime : trop grand pour moi (max 10¹⁴)';
+    return n + (premier(n) ? ' est premier.' : ' n\'est pas premier.');
+  },
+  collatz: a => {
+    let n = entier(a[0]);
+    if (n === null || n > 1e12) return 'collatz : il faut un entier entre 1 et 10¹²';
+    const s = [n];
+    while (n !== 1 && s.length < 1000) { n = n % 2 ? 3 * n + 1 : n / 2; s.push(n); }
+    return s.join(' → ') + '\n(' + (s.length - 1) + ' étapes. Personne ne sait prouver que ça finit toujours.)';
+  },
+  start: a => {
+    const id = apps[a[0]] || ({ citation: 'quote', vie: 'vie', web: 'nav', about: 'about', postit: 'pense', 'post-it': 'pense', corbeille: 'trash' })[a[0]];
+    if (!id) return 'start : ' + (a[0] || '?') + ' : introuvable';
+    ouvrir(id); return '';
+  },
+  open: a => cmds.start(a),
+  exit: () => { document.getElementById('w-cmd').classList.remove('open'); majTaches(); return null; },
+  history: () => thist.map((c, i) => (i + 1) + '  ' + c).join('\n'),
+  // non documentées
+  sudo: () => 'visiteur n\'est pas dans le fichier sudoers. Cet incident sera signalé à Gauss.',
+  rm: a => a.join(' ').includes('-rf') ? 'rm : refusé. ℕ ne se laisse pas effacer.' : 'rm : non. Tout ce qui est ici reste ici.',
+  xyzzy: () => 'Rien ne se passe.',
+  '42': () => 'C\'est la réponse. Mais quelle était la question ?',
+  i: () => 'i² = −1',
+  pi: () => '3,14159265358979323846264338327950288419716939937510…',
+  e: () => '2,71828182845904523536028747135266249775724709369995…',
+  euler: () => 'e^(iπ) + 1 = 0',
+  fermat: () => 'J\'ai une démonstration merveilleuse, mais ce terminal est trop étroit pour la contenir.',
+  gauss: () => '1 + 2 + … + 100 = 5050.',
+  hamilton: () => 'i² = j² = k² = ijk = −1. Le pont de Brougham s\'en souvient.',
+  bonjour: () => 'Bonjour.',
+  hello: () => 'Bonjour.'
+};
+
+function executer(ligne) {
+  sortir(INVITE + ligne);
+  const brut = ligne.trim();
+  if (!brut) return;
+  thist.push(brut); tpos = thist.length;
+  const [c, ...a] = brut.split(/\s+/);
+  const f = Object.hasOwn(cmds, c.toLowerCase()) ? cmds[c.toLowerCase()] : null;
+  const r = f ? f(a, brut) : '« ' + c + ' » n\'est pas reconnu comme une commande. Tape help.';
+  if (r) sortir(r);
+}
+tentree.addEventListener('keydown', e => {
+  if (e.key === 'Enter') { executer(tentree.value); tentree.value = ''; term.scrollTop = term.scrollHeight; }
+  else if (e.key === 'ArrowUp' && tpos > 0) { tentree.value = thist[--tpos]; e.preventDefault(); }
+  else if (e.key === 'ArrowDown') { tpos = Math.min(thist.length, tpos + 1); tentree.value = thist[tpos] || ''; e.preventDefault(); }
+});
+term.addEventListener('mouseup', () => { if (!getSelection().toString()) tentree.focus(); });
+document.getElementById('w-cmd').addEventListener('ouverte', () => setTimeout(() => tentree.focus(), 0));
+sortir('nzdqr OS [version ℕ.ℤ.𝔻]\nTape help.\n');
+
+// --- vie.exe : le jeu de la vie de Conway ---
+const vc = document.getElementById('vcanvas'), vx = vc.getContext('2d');
+const T = 8, NX = vc.width / T, NY = vc.height / T;
+let grille2 = new Uint8Array(NX * NY), gen = 0, vtimer = null;
+const vinfo = document.getElementById('vinfo'), vgo = document.getElementById('vgo');
+
+function vdessiner() {
+  vx.fillStyle = '#fff'; vx.fillRect(0, 0, vc.width, vc.height);
+  vx.fillStyle = '#e8e4d8';
+  for (let x = 0; x <= NX; x++) vx.fillRect(x * T, 0, 1, vc.height);
+  for (let y = 0; y <= NY; y++) vx.fillRect(0, y * T, vc.width, 1);
+  vx.fillStyle = '#2b2bd6';
+  let n = 0;
+  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++)
+    if (grille2[y * NX + x]) { vx.fillRect(x * T + 1, y * T + 1, T - 1, T - 1); n++; }
+  vinfo.textContent = 'génération ' + gen + ' · ' + n + ' cellule' + (n > 1 ? 's' : '');
+}
+function vpas() {
+  const g = new Uint8Array(NX * NY);
+  for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) {
+    let v = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++)
+      if (dx || dy) v += grille2[((y + dy + NY) % NY) * NX + (x + dx + NX) % NX];
+    const c = grille2[y * NX + x];
+    g[y * NX + x] = (v === 3 || (c && v === 2)) ? 1 : 0;
+  }
+  grille2 = g; gen++; vdessiner();
+}
+function vvitesse() { return 1000 / document.getElementById('vvit').value; }
+function vstop() { clearInterval(vtimer); vtimer = null; vgo.textContent = '▶ lancer'; vgo.classList.remove('on'); }
+vgo.onclick = () => {
+  if (vtimer) { vstop(); return; }
+  vtimer = setInterval(vpas, vvitesse()); vgo.textContent = '⏸ pause'; vgo.classList.add('on');
+};
+document.getElementById('vvit').oninput = () => { if (vtimer) { clearInterval(vtimer); vtimer = setInterval(vpas, vvitesse()); } };
+document.getElementById('vpas').onclick = () => { vstop(); vpas(); };
+document.getElementById('vvide').onclick = () => { vstop(); grille2.fill(0); gen = 0; vdessiner(); };
+document.getElementById('vhasard').onclick = () => { grille2 = grille2.map(() => Math.random() < 0.22 ? 1 : 0); gen = 0; vdessiner(); };
+
+const motifs = {
+  planeur: ['.#.', '..#', '###'],
+  lwss: ['.#..#', '#....', '#...#', '####.'],
+  rpento: ['.##', '##.', '.#.'],
+  pulsar: ['..###...###..', '.............', '#....#.#....#', '#....#.#....#', '#....#.#....#', '..###...###..', '.............', '..###...###..', '#....#.#....#', '#....#.#....#', '#....#.#....#', '.............', '..###...###..'],
+  canon: ['........................#...........', '......................#.#...........', '............##......##............##', '...........#...#....##............##', '##........#.....#...##..............', '##........#...#.##....#.#...........', '..........#.....#.......#...........', '...........#...#....................', '............##......................']
+};
+function placer(nom) {
+  const m = motifs[nom];
+  if (!m) return;
+  vstop(); grille2.fill(0); gen = 0;
+  // le canon se met dans un coin pour laisser filer ses planeurs, les autres au centre
+  const ox = nom === 'canon' ? 2 : Math.floor((NX - m[0].length) / 2);
+  const oy = nom === 'canon' ? 2 : Math.floor((NY - m.length) / 2);
+  m.forEach((l, y) => [...l].forEach((c, x) => { if (c === '#') grille2[(oy + y) * NX + ox + x] = 1; }));
+  vdessiner();
+}
+document.getElementById('vmotif').onchange = e => { placer(e.target.value); e.target.value = ''; };
+let vpeint = -1;
+function vcase(e) {
+  const r = vc.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) * vc.width / r.width / T), y = Math.floor((e.clientY - r.top) * vc.height / r.height / T);
+  return x >= 0 && x < NX && y >= 0 && y < NY ? y * NX + x : -1;
+}
+vc.addEventListener('mousedown', e => {
+  const i = vcase(e); if (i < 0) return;
+  vpeint = grille2[i] ? 0 : 1; grille2[i] = vpeint; vdessiner();
+});
+vc.addEventListener('mousemove', e => {
+  if (vpeint < 0) return;
+  const i = vcase(e); if (i >= 0 && grille2[i] !== vpeint) { grille2[i] = vpeint; vdessiner(); }
+});
+document.addEventListener('mouseup', () => { vpeint = -1; });
+document.getElementById('w-vie').addEventListener('ouverte', () => {
+  if (gen === 0 && !grille2.some(v => v)) placer('canon');
+});
+vdessiner();

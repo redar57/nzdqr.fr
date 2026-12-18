@@ -16,7 +16,8 @@ Personal website hosted on GitHub Pages with a custom domain (`nzdqr.fr`), style
 ├── index.html      # Main landing page
 ├── 404.html        # Custom "not found" page
 ├── style.css       # Styles and wallpapers
-├── script.js       # Windows, start menu, quotes, wallpaper picker
+├── script.js       # Windows, start menu, quotes, wallpapers, cmd.exe, vie.exe
+├── mini.js         # Windows and icons for the pages outside ℝ
 ├── sigma.png       # Browser tab icon
 ├── CNAME           # Custom domain for GitHub Pages
 └── README.md
