@@ -470,11 +470,13 @@ function danser() {
   image();
   danse = { d, id: setInterval(image, 90) };
 }
-function arreter() {
+function arreter(silence) {
   if (!danse) return false;
   clearInterval(danse.id);
+  const fin = danse.fin;
   danse = null;
-  sortir('^C');
+  if (fin) fin();
+  if (!silence) sortir('^C');
   return true;
 }
 

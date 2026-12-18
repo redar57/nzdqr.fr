@@ -21,7 +21,7 @@
     <title>nzdqr OS</title>
     <meta name="description" content="nzdqr.fr — mon coin d'internet.">
     <link rel="icon" type="image/png" href="sigma.png?v=100">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <div id="desk" class="wp-points">
@@ -195,6 +195,25 @@
         <div class="statut" id="nstat">prêt</div>
     </div>
 
+    <div class="win" id="w-dedale" style="left:200px;top:60px;width:500px;">
+        <div class="bar"><span>dedale.exe</span><span class="x">×</span></div>
+        <div class="bd">
+            <canvas id="dcanvas" width="320" height="200"></canvas>
+            <div class="rangee" style="font-size:16px;">
+                <span id="dinfo"></span>
+                <span style="margin-left:auto;color:#555;">flèches ou ZQSD</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="win" id="w-konami" style="left:40%;top:30%;width:240px;">
+        <div class="bar"><span>konami.exe</span><span class="x">×</span></div>
+        <div class="bd" style="text-align:center;">
+            <div class="big">+30</div>
+            vies supplémentaires.<br>Utilise-les bien.
+        </div>
+    </div>
+
     <!-- menu démarrer -->
     <div id="start">
         <div class="titre">nzdqr OS</div>
@@ -217,8 +236,20 @@
         <span id="clk"></span>
     </div>
 
+    <div id="bleu">
+        <div>
+            <span class="titre">nzdqr OS</span><br><br>
+            Une erreur fatale 0E : DIVISION_PAR_ZERO s'est produite<br>
+            à l'adresse ℝ:0000:0000. L'application en cours va être fermée.<br><br>
+            *&nbsp;Appuie sur une touche pour revenir au bureau.<br>
+            *&nbsp;Ou essaie de diviser par autre chose.<br><br>
+            <div style="text-align:center;">Appuie sur une touche pour continuer _</div>
+        </div>
+    </div>
+
     <div id="off">Il est maintenant possible d'éteindre<br>votre ordinateur en toute sécurité.<br><span style="font-size:18px;color:#888;">(clique pour rallumer)</span></div>
 </div>
-<script src="script.js?v=12"></script>
+<script src="script.js?v=13"></script>
+<script src="jeux.js?v=3"></script>
 </body>
 </html>
