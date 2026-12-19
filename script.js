@@ -199,20 +199,50 @@ function lancer(el) {
   else if (el.dataset.open) ouvrir(el.dataset.open);
 }
 
-// --- icônes : chaque groupe commence une colonne, et une colonne trop haute déborde sur la suivante ---
-function rangerIcones() {
-  const PAS = 76, LARGE = 84, H = desk.clientHeight - 40;
-  let col = 0, y = 14, groupe = null;
-  document.querySelectorAll('.ic[data-groupe]').forEach(i => {
-    if (groupe !== null && (i.dataset.groupe !== groupe || y + PAS > H)) { col++; y = 14; }
-    groupe = i.dataset.groupe;
-    i.style.left = (12 + col * LARGE) + 'px';
-    i.style.top = y + 'px';
-    y += PAS;
+// --- icônes déplaçables : chaque visiteur garde sa disposition dans son navigateur ---
+const CLE_ICONES = 'nzdqr-icones';
+const nomIcone = i => i.dataset.open || i.dataset.link;
+function placerIcones() {
+  const gardees = JSON.parse(localStorage.getItem(CLE_ICONES) || '{}');
+  document.querySelectorAll('.ic').forEach(i => {
+    const p = gardees[nomIcone(i)];
+    if (!p) return;
+    // ramène dans l'écran une icône rangée sur un écran plus grand
+    i.style.right = i.style.bottom = 'auto';
+    i.style.left = Math.min(p[0], desk.clientWidth - 76) + 'px';
+    i.style.top = Math.min(p[1], desk.clientHeight - 100) + 'px';
   });
 }
-rangerIcones();
-window.addEventListener('resize', rangerIcones);
+placerIcones();
+document.querySelectorAll('.ic').forEach(i => {
+  i.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    const ox = e.clientX - i.offsetLeft, oy = e.clientY - i.offsetTop, x0 = e.clientX, y0 = e.clientY;
+    let bouge = false;
+    const suit = ev => {
+      if (!bouge && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return;   // un simple clic n'est pas un déplacement
+      bouge = true;
+      i.style.right = i.style.bottom = 'auto';
+      i.style.left = Math.max(0, Math.min(desk.clientWidth - 76, ev.clientX - ox)) + 'px';
+      i.style.top = Math.max(0, Math.min(desk.clientHeight - 100, ev.clientY - oy)) + 'px';
+    };
+    const lache = () => {
+      document.removeEventListener('mousemove', suit);
+      document.removeEventListener('mouseup', lache);
+      if (!bouge) return;
+      const gardees = JSON.parse(localStorage.getItem(CLE_ICONES) || '{}');
+      gardees[nomIcone(i)] = [i.offsetLeft, i.offsetTop];
+      localStorage.setItem(CLE_ICONES, JSON.stringify(gardees));
+    };
+    document.addEventListener('mousemove', suit);
+    document.addEventListener('mouseup', lache);
+  });
+});
+document.getElementById('ranger').onclick = e => {
+  e.stopPropagation();
+  localStorage.removeItem(CLE_ICONES);
+  location.reload();
+};
 
 // --- icônes ---
 document.querySelectorAll('.ic').forEach(i => {
