@@ -42,7 +42,8 @@ const marque = {
   'sakura': { url: 'web/sakura/index.html', titre: 'Code Sakura' },
   'garden': { url: 'web/garden/index.html', titre: 'Bloom Valley' },
   'love':   { url: 'web/love/index.html',   titre: 'The language of love' },
-  'roses':  { url: 'web/roses/index.html',  titre: 'Rose bouquet' }
+  'roses':  { url: 'web/roses/index.html',  titre: 'Rose bouquet' },
+  'galaxy': { url: 'web/galaxy/index.html', titre: 'Galaxy' }
 };
 
 const sansAccent = t => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();

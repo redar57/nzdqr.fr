@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Galaxy</title>
+<style>html, body { margin: 0; background: #03030b; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="c" width="780" height="480"></canvas>
+<script>
+// galaxy.py (turtle) porté en canvas : même dessin, tracé 30 points à la fois comme screen.tracer(30)
+const c = document.getElementById('c'), g = c.getContext('2d');
+const TILT = 0.45;
+// shortcut: hasard à graine fixe, mais pas le même générateur que Python : galaxie de la même forme, pas identique au point près
+let graine = 7;
+const rnd = () => { graine = (graine + 0x6D2B79F5) | 0; let t = Math.imul(graine ^ graine >>> 15, 1 | graine); t ^= t + Math.imul(t ^ t >>> 7, 61 | t); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const uniform = (a, b) => a + (b - a) * rnd();
+const randint = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const gauss = (m, s) => m + s * Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+
+function glow(h, v = 1) {   // colorsys.hsv_to_rgb(h % 1, 0.7, v)
+  h = ((h % 1) + 1) % 1;
+  const f = (n) => { const k = (n + h * 6) % 6; return v - v * 0.7 * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return `rgb(${f(5) * 255},${f(3) * 255},${f(1) * 255})`;
+}
+const points = [];
+const dot = (x, y, d, coul) => points.push([x, y, d, coul]);
+function place(x, y, d, coul) {
+  y *= 0.55;
+  const co = Math.cos(TILT), si = Math.sin(TILT);
+  dot(x * co - y * si, x * si + y * co, d, coul);
+}
+
+for (let i = 0; i < 140; i++) dot(randint(-385, 385), randint(-235, 235), randint(1, 3), 'white');
+for (let i = 0; i < 700; i++) { const r = gauss(0, 120), a = uniform(0, 6.283); place(r * Math.cos(a), r * Math.sin(a), randint(2, 4), glow(0.7, 0.3)); }
+const N = 900;
+for (let i = 0; i < N; i++) for (let k = 0; k < 4; k++) {
+  const d = i / N, a = k * Math.PI / 2 + d * 5.5, r = 10 + d * 290, s = 4 + d * 26;
+  const x = r * Math.cos(a) + gauss(0, s), y = r * Math.sin(a) + gauss(0, s);
+  place(x, y, 0, null);
+  const p = points[points.length - 1];
+  p[3] = glow(0.13 - d * 0.55, uniform(0.6, 1)); p[2] = randint(2, 4);
+}
+for (let i = 0; i < 260; i++) { const r = gauss(0, 26), a = uniform(0, 6.283); place(r * Math.cos(a), r * Math.sin(a), randint(2, 5), glow(0.12)); }
+for (let i = 0; i < 40; i++) { const r = gauss(0, 150), a = uniform(0, 6.283); place(r * Math.cos(a), r * Math.sin(a), randint(5, 8), 'white'); }
+dot(0, 0, 26, '#fff3c4');
+
+// repère turtle : origine au centre, y vers le haut ; t.dot(taille) = diamètre
+g.translate(390, 240);
+let n = 0;
+(function trace() {
+  for (const fin = Math.min(points.length, n + 30); n < fin; n++) {
+    const [x, y, d, coul] = points[n];
+    g.fillStyle = coul;
+    g.beginPath(); g.arc(x, -y, d / 2, 0, 2 * Math.PI); g.fill();
+  }
+  if (n < points.length) requestAnimationFrame(trace);
+})();
+</script>
+</body>
+</html>
