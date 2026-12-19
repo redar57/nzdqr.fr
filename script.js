@@ -199,6 +199,21 @@ function lancer(el) {
   else if (el.dataset.open) ouvrir(el.dataset.open);
 }
 
+// --- icônes : chaque groupe commence une colonne, et une colonne trop haute déborde sur la suivante ---
+function rangerIcones() {
+  const PAS = 76, LARGE = 84, H = desk.clientHeight - 40;
+  let col = 0, y = 14, groupe = null;
+  document.querySelectorAll('.ic[data-groupe]').forEach(i => {
+    if (groupe !== null && (i.dataset.groupe !== groupe || y + PAS > H)) { col++; y = 14; }
+    groupe = i.dataset.groupe;
+    i.style.left = (12 + col * LARGE) + 'px';
+    i.style.top = y + 'px';
+    y += PAS;
+  });
+}
+rangerIcones();
+window.addEventListener('resize', rangerIcones);
+
 // --- icônes ---
 document.querySelectorAll('.ic').forEach(i => {
   i.onclick = () => {
