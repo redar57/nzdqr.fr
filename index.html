@@ -21,7 +21,7 @@
     <title>nzdqr OS</title>
     <meta name="description" content="nzdqr.fr — mon coin d'internet.">
     <link rel="icon" type="image/png" href="sigma.png?v=100">
-    <link rel="stylesheet" href="style.css?v=10">
+    <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <div id="desk" class="wp-points">
@@ -72,6 +72,26 @@
     <div class="ic" style="right:12px;top:314px;" data-open="vie">
         <svg width="30" height="30" viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="0" y="0" width="11" height="11" fill="#fff"/><rect x="4" y="1" width="3" height="3" fill="#000"/><rect x="7" y="4" width="3" height="3" fill="#000"/><rect x="1" y="7" width="3" height="3" fill="#000"/><rect x="4" y="7" width="3" height="3" fill="#000"/><rect x="7" y="7" width="3" height="3" fill="#000"/></svg>
         <span>vie.exe</span>
+    </div>
+    <div class="ic" style="left:12px;top:466px;" data-open="paint">
+        <svg width="30" height="30" viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="1" y="1" width="9" height="9" fill="#fff"/><rect x="2" y="2" width="3" height="3" fill="#d62b2b"/><rect x="6" y="2" width="3" height="3" fill="#2b2bd6"/><rect x="2" y="6" width="3" height="3" fill="#ffd84a"/><rect x="6" y="6" width="3" height="3" fill="#2b8a3e"/></svg>
+        <span>paint.exe</span>
+    </div>
+    <div class="ic" style="left:12px;top:542px;" data-open="mines">
+        <svg width="30" height="30" viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="0" y="0" width="11" height="11" fill="#c0c0c0"/><rect x="4" y="2" width="3" height="7" fill="#000"/><rect x="2" y="4" width="7" height="3" fill="#000"/><rect x="3" y="3" width="5" height="5" fill="#000"/><rect x="4" y="4" width="1" height="1" fill="#fff"/></svg>
+        <span>démineur.exe</span>
+    </div>
+    <div class="ic" style="right:12px;top:390px;" data-open="traceur">
+        <svg width="30" height="30" viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="0" y="0" width="11" height="11" fill="#fff"/><rect x="5" y="0" width="1" height="11" fill="#999"/><rect x="0" y="5" width="11" height="1" fill="#999"/><rect x="1" y="8" width="1" height="1" fill="#d62b2b"/><rect x="2" y="6" width="1" height="2" fill="#d62b2b"/><rect x="3" y="4" width="1" height="2" fill="#d62b2b"/><rect x="4" y="3" width="2" height="1" fill="#d62b2b"/><rect x="6" y="4" width="1" height="2" fill="#d62b2b"/><rect x="7" y="6" width="1" height="2" fill="#d62b2b"/><rect x="8" y="8" width="2" height="1" fill="#d62b2b"/></svg>
+        <span>traceur.exe</span>
+    </div>
+    <div class="ic" style="right:12px;top:466px;" data-open="crible">
+        <svg width="30" height="30" viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="0" y="0" width="11" height="11" fill="#e8e4d8"/><rect x="1" y="1" width="2" height="2" fill="#2b2bd6"/><rect x="4" y="1" width="2" height="2" fill="#2b2bd6"/><rect x="7" y="1" width="2" height="2" fill="#aaa"/><rect x="1" y="4" width="2" height="2" fill="#aaa"/><rect x="4" y="4" width="2" height="2" fill="#2b2bd6"/><rect x="7" y="4" width="2" height="2" fill="#aaa"/><rect x="1" y="7" width="2" height="2" fill="#2b2bd6"/><rect x="4" y="7" width="2" height="2" fill="#aaa"/><rect x="7" y="7" width="2" height="2" fill="#aaa"/></svg>
+        <span>crible.exe</span>
+    </div>
+    <div class="ic" style="left:12px;top:618px;" data-open="cafe">
+        <svg width="30" height="30" viewBox="0 0 11 11" shape-rendering="crispEdges"><rect x="1" y="2" width="8" height="7" fill="#333"/><rect x="2" y="3" width="6" height="5" fill="#556"/><rect x="3" y="4" width="4" height="3" fill="#8a5a2b"/><rect x="9" y="4" width="1" height="2" fill="#333"/><rect x="2" y="1" width="2" height="1" fill="#d62b2b"/></svg>
+        <span>cafe.cam</span>
     </div>
     <div class="ic" style="right:12px;bottom:44px;" data-open="trash">
         <svg width="26" height="30" viewBox="0 0 9 11" shape-rendering="crispEdges"><rect x="1" y="2" width="7" height="1" fill="#ccc"/><rect x="3" y="1" width="3" height="1" fill="#ccc"/><rect x="2" y="3" width="5" height="7" fill="#aaa"/><rect x="3" y="4" width="1" height="5" fill="#777"/><rect x="5" y="4" width="1" height="5" fill="#777"/></svg>
@@ -215,6 +235,102 @@
         </div>
     </div>
 
+    <div class="win" id="w-paint" style="left:150px;top:40px;width:486px;">
+        <div class="bar"><span>paint.exe</span><span class="x">×</span></div>
+        <div class="bd">
+            <div class="rangee" id="ppalette" style="margin:0 0 6px;"></div>
+            <canvas id="pcanvas" width="464" height="300"></canvas>
+            <div class="rangee">
+                <select id="poutil" class="btn98"><option value="crayon">crayon</option><option value="gomme">gomme</option><option value="seau">seau</option></select>
+                <select id="psym" class="btn98"><option value="1">sans symétrie</option><option value="2">miroir</option><option value="4">kaléidoscope ×4</option><option value="8">kaléidoscope ×8</option></select>
+                <button class="btn98" id="pvide">effacer</button>
+                <a class="btn98" id="pgarde" download="nzdqr-paint.png" href="#" style="text-decoration:none;">enregistrer</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="win" id="w-mines" style="left:260px;top:60px;">
+        <div class="bar"><span>démineur.exe</span><span class="x">×</span></div>
+        <div class="bd">
+            <div class="rangee" style="margin:0 0 6px;">
+                <span class="produit" id="mrest" style="font-size:20px;">010</span>
+                <button class="btn98" id="mneuf" style="margin:0 auto;">↻</button>
+                <span class="produit" id="mtemps" style="font-size:20px;">000</span>
+            </div>
+            <div id="mgrille"></div>
+            <div class="rangee"><select id="mniveau" class="btn98"><option value="9,9,10">débutant</option><option value="16,16,40">intermédiaire</option><option value="16,30,99">expert</option></select><span style="font-size:16px;color:#555;">clic droit : drapeau</span></div>
+        </div>
+    </div>
+
+    <div class="win" id="w-traceur" style="left:180px;top:50px;width:486px;">
+        <div class="bar"><span>traceur.exe</span><span class="x">×</span></div>
+        <div class="bd">
+            <form id="tform" class="rangee" style="margin:0 0 6px;">f(x) = <input id="tf" value="sin(x)/x; x^2/10 - 2" spellcheck="false" style="flex:1;font-family:'VT323',monospace;font-size:18px;border:2px inset #fff;padding:0 4px;"><button class="btn98">tracer</button></form>
+            <canvas id="tcanvas" width="464" height="300" style="display:block;border:2px inset #fff;background:#fff;cursor:grab;"></canvas>
+            <div class="rangee" style="font-size:16px;"><span id="terreur" class="erreur" style="margin:0;"></span><span style="margin-left:auto;color:#555;">molette : zoom · glisser : déplacer · ; sépare les courbes</span></div>
+        </div>
+    </div>
+
+    <div class="win" id="w-crible" style="left:220px;top:70px;width:470px;">
+        <div class="bar"><span>crible.exe</span><span class="x">×</span></div>
+        <div class="bd">
+            <div id="cgrille" style="display:grid;grid-template-columns:repeat(20,1fr);gap:1px;font-size:14px;text-align:center;"></div>
+            <div class="rangee">
+                <button class="btn98" id="cgo">▶ cribler</button>
+                <button class="btn98" id="czero">recommencer</button>
+                <span id="cinfo" style="margin-left:auto;font-size:16px;"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="win" id="w-hotel" style="left:160px;top:90px;width:560px;">
+        <div class="bar"><span>hotel_hilbert.exe</span><span class="x">×</span></div>
+        <div class="bd">
+            Hôtel de Hilbert : une infinité de chambres, toutes occupées.
+            <div id="hchambres" style="display:flex;gap:3px;margin:8px 0;overflow:hidden;"></div>
+            <div class="rangee">
+                <button class="btn98" id="h1">un nouveau client</button>
+                <button class="btn98" id="hcar">un car infini</button>
+                <button class="btn98" id="hinf">une infinité de cars</button>
+                <button class="btn98" id="hzero">réinitialiser</button>
+            </div>
+            <div class="preuve" id="hlog" style="min-height:44px;"></div>
+        </div>
+    </div>
+
+    <div class="win" id="w-cantor" style="left:200px;top:40px;width:440px;">
+        <div class="bar"><span>denombre.exe</span><span class="x">×</span></div>
+        <div class="bd">
+            ℚ est dénombrable : on peut numéroter toutes les fractions.
+            <canvas id="qcanvas" width="416" height="260" style="display:block;border:2px inset #fff;background:#fff;margin-top:6px;"></canvas>
+            <div class="preuve" id="qliste" style="font-size:16px;height:46px;overflow:hidden;"></div>
+            <div class="rangee"><button class="btn98" id="qgo">▶ numéroter</button><button class="btn98" id="qreel">et ℝ ?</button></div>
+        </div>
+    </div>
+
+    <div class="win" id="w-mod7" style="right:20px;bottom:40px;width:260px;">
+        <div class="bar"><span>horloge ℤ/7ℤ</span><span class="x">×</span></div>
+        <div class="bd" style="text-align:center;">
+            <canvas id="hcanvas" width="160" height="160" style="display:block;margin:0 auto;"></canvas>
+            <div class="rangee" style="justify-content:center;">
+                <select id="ma" class="btn98"></select>
+                <select id="mop" class="btn98"><option>+</option><option>×</option><option>−</option><option>÷</option></select>
+                <select id="mb" class="btn98"></select>
+            </div>
+            <div id="mres" style="font-size:22px;margin-top:6px;"></div>
+        </div>
+    </div>
+
+    <div class="win" id="w-cafe" style="left:120px;top:120px;width:300px;">
+        <div class="bar"><span>cafe.cam</span><span class="x">×</span></div>
+        <div class="bd">
+            <canvas id="kcanvas" width="160" height="120" style="display:block;width:276px;height:207px;image-rendering:pixelated;border:2px inset #fff;background:#000;"></canvas>
+            <div class="rangee" style="font-size:16px;"><span id="kinfo"></span><button class="btn98" id="kplein" style="margin-left:auto;">refaire du café</button></div>
+        </div>
+    </div>
+
+    <canvas id="veille" style="position:absolute;inset:0;z-index:990;display:none;background:#000;cursor:none;"></canvas>
+
     <!-- menu démarrer -->
     <div id="start">
         <div class="titre">nzdqr OS</div>
@@ -227,6 +343,10 @@
         <div class="it" data-open="guest">Livre d'or</div>
         <div class="it" data-open="cmd">Invite de commandes</div>
         <div class="it" data-open="vie">Jeu de la vie</div>
+        <div class="it" data-open="paint">Paint</div>
+        <div class="it" data-open="mines">Démineur</div>
+        <div class="it" data-open="traceur">Traceur de courbes</div>
+        <div class="it" data-open="crible">Crible</div>
         <div class="it" data-open="fond">Fond d'écran…</div>
         <div class="it" id="shut" style="border-top:1px solid #808080;">Éteindre…</div>
     </div>
@@ -251,6 +371,7 @@
     <div id="off">Il est maintenant possible d'éteindre<br>votre ordinateur en toute sécurité.<br><span style="font-size:18px;color:#888;">(clique pour rallumer)</span></div>
 </div>
 <script src="script.js?v=14"></script>
-<script src="jeux.js?v=7"></script>
+<script src="jeux.js?v=8"></script>
+<script src="apps.js?v=1"></script>
 </body>
 </html>

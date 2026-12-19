@@ -18,6 +18,7 @@ Personal website hosted on GitHub Pages with a custom domain (`nzdqr.fr`), style
 ├── style.css       # Styles and wallpapers
 ├── script.js       # Windows, start menu, quotes, wallpapers, cmd.exe, vie.exe
 ├── jeux.js         # Hidden extras for cmd.exe
+├── apps.js         # Desktop apps: paint, minesweeper, plotter, sieve, Hilbert hotel…
 ├── mini.js         # Windows and icons for the pages outside ℝ
 ├── sigma.png       # Browser tab icon
 ├── CNAME           # Custom domain for GitHub Pages
